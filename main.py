@@ -4,12 +4,8 @@ import os
 # so two values are equal exactly when their text is equal.
 name = os.listdir("/input")[0]
 fd = os.open("/input/" + name, os.O_RDONLY)
-data = b""
-while True:
-    chunk = os.read(fd, 1 << 24)
-    if not chunk:
-        break
-    data += chunk
+# One read sized from the file: no chunk loop, no concatenation copy.
+data = os.read(fd, os.fstat(fd).st_size + 1)
 os.close(fd)
 # Drop the first line (N), then count distinct tokens.
 count = len(set(data[data.index(b"\n"):].split()))
